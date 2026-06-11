@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Instrument+Serif:ital@0;1&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <style>
 :root{
   --bg:#04070d;
@@ -41,16 +41,7 @@ body{
 .wrap{max-width:1120px;margin:0 auto;padding:0 28px;position:relative;z-index:2}
 a{color:var(--cyan)}
 
-/* grid backdrop */
-body::before{
-  content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.5;
-  background-image:
-    linear-gradient(rgba(120,150,255,.05) 1px,transparent 1px),
-    linear-gradient(90deg,rgba(120,150,255,.05) 1px,transparent 1px);
-  background-size:64px 64px;
-  mask-image:radial-gradient(ellipse 100% 60% at 50% 0%,black,transparent 80%);
-  -webkit-mask-image:radial-gradient(ellipse 100% 60% at 50% 0%,black,transparent 80%);
-}
+/* nebula carries the backdrop now — grid removed */
 
 /* ---------- nav ---------- */
 .nav{
@@ -765,11 +756,47 @@ function spherePoints(THREE,n,rad,jit){
 }
 try{
   const THREE=await import('three');
-  const renderer=new THREE.WebGLRenderer({canvas:cv,alpha:true,antialias:true});
-  renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));
+  const {EffectComposer}=await import('three/addons/postprocessing/EffectComposer.js');
+  const {RenderPass}=await import('three/addons/postprocessing/RenderPass.js');
+  const {UnrealBloomPass}=await import('three/addons/postprocessing/UnrealBloomPass.js');
+  const renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true});
+  renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.6));
+  renderer.setClearColor(0x04070d,1);
   const scene=new THREE.Scene();
   const cam=new THREE.PerspectiveCamera(45,1,0.1,100);cam.position.z=8;
   const sys=new THREE.Group();scene.add(sys);
+
+  /* nebula: fbm noise shader plane behind everything */
+  const nebMat=new THREE.ShaderMaterial({
+    depthWrite:false,
+    uniforms:{uT:{value:0},uM:{value:new THREE.Vector2(0,0)}},
+    vertexShader:`varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+    fragmentShader:`
+      varying vec2 vUv;uniform float uT;uniform vec2 uM;
+      float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+      float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+        return mix(mix(h(i),h(i+vec2(1.,0.)),f.x),mix(h(i+vec2(0.,1.)),h(i+vec2(1.,1.)),f.x),f.y);}
+      float fbm(vec2 p){float v=0.,a=.5;for(int i=0;i<5;i++){v+=a*n(p);p=p*2.03+vec2(17.3,9.1);a*=.5;}return v;}
+      void main(){
+        vec2 p=vUv*vec2(3.4,2.2)+uM*.25;
+        float t=uT*.018;
+        float q=fbm(p+vec2(t,-t*.6));
+        float r=fbm(p*1.4+q*1.7+vec2(t*1.2,t*.4));
+        vec3 col=mix(vec3(.006,.011,.028),vec3(.024,.016,.066),q);
+        col=mix(col,vec3(.010,.038,.058),r*.7);
+        col+=vec3(.030,.110,.150)*pow(r,3.)*.22;
+        col+=vec3(.085,.055,.200)*pow(q,3.)*.20;
+        float vig=smoothstep(1.15,.2,length(vUv-.5));
+        gl_FragColor=vec4(col*vig,1.);
+      }`
+  });
+  const neb=new THREE.Mesh(new THREE.PlaneGeometry(1,1),nebMat);
+  neb.position.z=-6;neb.renderOrder=-1;scene.add(neb);
+
+  const composer=new EffectComposer(renderer);
+  composer.addPass(new RenderPass(scene,cam));
+  const bloom=new UnrealBloomPass(new THREE.Vector2(1,1),0.65,0.45,0.35);
+  composer.addPass(bloom);
 
   const wire=new THREE.Mesh(
     new THREE.IcosahedronGeometry(1.7,2),
@@ -780,7 +807,7 @@ try{
     new THREE.MeshBasicMaterial({color:0x8b7bff,wireframe:true,transparent:true,opacity:.16}));
   sys.add(wire2);
 
-  const glow=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTexture(THREE,'56,205,255'),transparent:true,opacity:.5,depthWrite:false,blending:THREE.AdditiveBlending}));
+  const glow=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTexture(THREE,'56,205,255'),transparent:true,opacity:.3,depthWrite:false,blending:THREE.AdditiveBlending}));
   glow.scale.set(5.6,5.6,1);sys.add(glow);
 
   const NP=mobile?500:1400;
@@ -799,8 +826,12 @@ try{
 
   function size(){
     const w=cv.clientWidth,h=cv.clientHeight;
-    renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();
+    renderer.setSize(w,h,false);composer.setSize(w,h);
+    cam.aspect=w/h;cam.updateProjectionMatrix();
     sys.position.x=mobile?0:2.45;
+    const dist=cam.position.z-neb.position.z;
+    const vh=2*dist*Math.tan(THREE.MathUtils.degToRad(cam.fov/2));
+    neb.scale.set(vh*cam.aspect*1.15,vh*1.15,1);
   }
   size();addEventListener('resize',size,{passive:true});
 
@@ -816,12 +847,14 @@ try{
       pts1.rotation.y=t*.05;pts2.rotation.y=-t*.035;
       ring.rotation.z=t*.1;ring2.rotation.z=-t*.07;
       const pulse=1+0.06*Math.sin(t*1.8);glow.scale.set(5.6*pulse,5.6*pulse,1);
-      renderer.render(scene,cam);
+      nebMat.uniforms.uT.value=t;
+      nebMat.uniforms.uM.value.set(mx*.8,-my*.8);
+      composer.render();
     }
     if(!reduced)requestAnimationFrame(frame);
   }
   frame();
-  if(reduced)renderer.render(scene,cam);
+  if(reduced)composer.render();
 }catch(err){
   /* fallback: 2D particle field */
   const ctx=cv.getContext('2d');let W,H;
