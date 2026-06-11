@@ -47,8 +47,32 @@ a{color:var(--green)}
 @media(max-width:640px){.nav .links{gap:18px}.nav .links a{font-size:14px}}
 
 /* ---------- hero ---------- */
-.hero{padding:104px 0 96px}
-@media(max-width:640px){.hero{padding:64px 0 64px}}
+.hero{
+  padding:84px 0 96px;display:grid;grid-template-columns:1.08fr .92fr;
+  gap:44px;align-items:center;
+}
+@media(max-width:880px){.hero{grid-template-columns:1fr;padding:64px 0 64px}}
+
+/* ---------- orbits ---------- */
+.orbits{position:relative;user-select:none;-webkit-user-select:none}
+@media(max-width:880px){.orbits{display:none}}
+.orbits svg{width:100%;height:auto;display:block;overflow:visible}
+.orbits .sys{animation:sysspin 160s linear infinite;transform-origin:280px 280px}
+.orbits .planet{offset-rotate:0deg;animation:orbit linear infinite}
+.orbits .pA1{offset-path:path('M44 280 a236 90 0 1 0 472 0 a236 90 0 1 0 -472 0');animation-duration:32s;animation-delay:-9s;filter:drop-shadow(0 0 7px rgba(14,138,98,.5))}
+.orbits .pA2{offset-path:path('M44 280 a236 90 0 1 0 472 0 a236 90 0 1 0 -472 0');animation-duration:32s;animation-delay:-23s}
+.orbits .pB1{offset-path:path('M102 280 a178 68 0 1 0 356 0 a178 68 0 1 0 -356 0');animation-duration:21s;animation-direction:reverse;animation-delay:-5s}
+.orbits .pC1{offset-path:path('M168 280 a112 42 0 1 0 224 0 a112 42 0 1 0 -224 0');animation-duration:13s;animation-delay:-3s;filter:drop-shadow(0 0 5px rgba(192,61,46,.45))}
+.orbits .ring{animation:ringpulse 5.5s ease-out infinite}
+.orbits .ring2{animation:ringpulse 5.5s ease-out infinite;animation-delay:2.75s}
+.orb-cap{
+  position:absolute;bottom:-6px;left:50%;transform:translateX(-50%);white-space:nowrap;
+  font-family:var(--mono);font-size:11px;letter-spacing:.08em;color:var(--ink-3);
+}
+@keyframes orbit{from{offset-distance:0%}to{offset-distance:100%}}
+@keyframes sysspin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+@keyframes ringpulse{0%{r:10;opacity:.55}100%{r:54;opacity:0}}
+@media(prefers-reduced-motion:reduce){.orbits *{animation:none!important}}
 .hero h1{
   font-weight:600;letter-spacing:-.045em;
   font-size:clamp(42px,7vw,76px);line-height:1.02;max-width:16ch;
@@ -191,19 +215,60 @@ footer a{color:var(--ink-3)}
 
   <!-- HERO -->
   <header class="hero">
-    <h1>I build crypto research systems that <em>admit when they're wrong.</em></h1>
-    <p class="sub">
-      Statistics-trained researcher (UW–Madison, Boston University). My systems make a market call,
-      wait, fetch what actually happened, and <strong>grade themselves in writing</strong> —
-      baselines, significance gates, audited execution.
-    </p>
-    <div class="meta">
-      <span class="key">Hong Kong Top Talent Pass — no sponsorship needed</span><span class="dot">·</span>Shenzhen ⇄ Hong Kong<span class="dot">·</span>quant research / research engineering / DeFi risk
+    <div class="hero-left">
+      <h1>I build crypto research systems that <em>admit when they're wrong.</em></h1>
+      <p class="sub">
+        Statistics-trained researcher (UW–Madison, Boston University). My systems make a market call,
+        wait, fetch what actually happened, and <strong>grade themselves in writing</strong> —
+        baselines, significance gates, audited execution.
+      </p>
+      <div class="meta">
+        <span class="key">Hong Kong Top Talent Pass — no sponsorship needed</span><span class="dot">·</span>Shenzhen ⇄ Hong Kong<span class="dot">·</span>quant research / research engineering / DeFi risk
+      </div>
+      <div class="cta-row">
+        <a class="btn btn-dark" href="mailto:cwu339@gmail.com">Email me</a>
+        <a class="btn btn-quiet" href="https://github.com/cwu339-pixel" target="_blank" rel="noopener">GitHub</a>
+        <a class="btn btn-quiet" href="https://www.linkedin.com/in/chenghan-wu" target="_blank" rel="noopener">LinkedIn</a>
+      </div>
     </div>
-    <div class="cta-row">
-      <a class="btn btn-dark" href="mailto:cwu339@gmail.com">Email me</a>
-      <a class="btn btn-quiet" href="https://github.com/cwu339-pixel" target="_blank" rel="noopener">GitHub</a>
-      <a class="btn btn-quiet" href="https://www.linkedin.com/in/chenghan-wu" target="_blank" rel="noopener">LinkedIn</a>
+    <div class="orbits" aria-hidden="true">
+      <svg viewBox="0 0 560 560" xmlns="http://www.w3.org/2000/svg">
+        <!-- background specks -->
+        <circle cx="92" cy="96" r="1.6" fill="#15201b" opacity=".18"/>
+        <circle cx="468" cy="74" r="1.3" fill="#15201b" opacity=".14"/>
+        <circle cx="512" cy="318" r="1.7" fill="#15201b" opacity=".16"/>
+        <circle cx="58" cy="404" r="1.4" fill="#15201b" opacity=".14"/>
+        <circle cx="402" cy="500" r="1.6" fill="#15201b" opacity=".16"/>
+        <circle cx="184" cy="36" r="1.2" fill="#0e8a62" opacity=".3"/>
+        <circle cx="530" cy="196" r="1.2" fill="#0e8a62" opacity=".25"/>
+        <circle cx="36" cy="232" r="1.2" fill="#c03d2e" opacity=".22"/>
+
+        <g class="sys">
+          <!-- orbit A (outer) -->
+          <g transform="rotate(-16 280 280)">
+            <path d="M44 280 a236 90 0 1 0 472 0 a236 90 0 1 0 -472 0" fill="none" stroke="#e0ddd3" stroke-width="1.2"/>
+            <circle class="planet pA1" r="6" fill="#0e8a62"/>
+            <circle class="planet pA2" r="3.2" fill="#15201b"/>
+          </g>
+          <!-- orbit B (middle) -->
+          <g transform="rotate(26 280 280)">
+            <path d="M102 280 a178 68 0 1 0 356 0 a178 68 0 1 0 -356 0" fill="none" stroke="#e0ddd3" stroke-width="1.2"/>
+            <circle class="planet pB1" r="4.6" fill="#15201b"/>
+          </g>
+          <!-- orbit C (inner) -->
+          <g transform="rotate(-4 280 280)">
+            <path d="M168 280 a112 42 0 1 0 224 0 a112 42 0 1 0 -224 0" fill="none" stroke="#e0ddd3" stroke-width="1.2"/>
+            <circle class="planet pC1" r="3.6" fill="#c03d2e"/>
+          </g>
+        </g>
+
+        <!-- core -->
+        <circle class="ring" cx="280" cy="280" r="10" fill="none" stroke="#0e8a62" stroke-width="1.4"/>
+        <circle class="ring2" cx="280" cy="280" r="10" fill="none" stroke="#0e8a62" stroke-width="1.4"/>
+        <circle cx="280" cy="280" r="7" fill="#15201b"/>
+        <circle cx="280" cy="280" r="2.6" fill="#0e8a62"/>
+      </svg>
+      <div class="orb-cap">the review loop — every call comes back around</div>
     </div>
   </header>
 
