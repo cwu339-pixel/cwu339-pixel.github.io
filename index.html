@@ -3,757 +3,368 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Chenghan Wu — research systems that admit when they're wrong</title>
-<meta name="description" content="Statistics-trained research engineer building falsifiable crypto research infrastructure: explicit baselines, significance gates, audited execution, written failure records. Hong Kong Top Talent Pass holder.">
-<meta property="og:title" content="Chenghan Wu — research systems that admit when they're wrong">
-<meta property="og:description" content="Falsifiable crypto research infrastructure. One real run, explained end to end.">
+<title>Chenghan Wu — crypto research systems that admit when they're wrong</title>
+<meta name="description" content="Statistics-trained research engineer. I build falsifiable crypto research systems: explicit baselines, significance gates, audited execution, written failure records. Hong Kong Top Talent Pass holder.">
+<meta property="og:title" content="Chenghan Wu — crypto research systems that admit when they're wrong">
+<meta property="og:description" content="Falsifiable crypto research infrastructure. Baselines, gates, audited execution, written failure records.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;1,400&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#0b0f0d;
-  --bg-raise:#101613;
-  --bg-card:#0e1411;
-  --line:#1e2a24;
-  --line-strong:#2c3d34;
-  --ink:#e8efe9;
-  --ink-dim:#9fb0a6;
-  --ink-faint:#5f6f66;
-  --green:#56d364;
-  --green-dim:rgba(86,211,100,.12);
-  --red:#f0564a;
-  --red-dim:rgba(240,86,74,.10);
-  --amber:#e3b341;
-  --amber-dim:rgba(227,179,65,.12);
-  --serif:'Instrument Serif',Georgia,serif;
-  --mono:'IBM Plex Mono',ui-monospace,monospace;
+  --paper:#fbfaf7;
+  --card:#ffffff;
+  --ink:#171c1a;
+  --ink-2:#566059;
+  --ink-3:#8a948d;
+  --line:#e7e5dd;
+  --line-2:#d8d5ca;
+  --green:#0d7a5c;
+  --green-soft:#e9f3ee;
+  --red:#c2402f;
+  --red-soft:#faeeec;
+  --amber:#8a6400;
+  --amber-soft:#f7f1e0;
+  --disp:'Schibsted Grotesk',-apple-system,sans-serif;
   --sans:'IBM Plex Sans',-apple-system,sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,monospace;
 }
 *{margin:0;padding:0;box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{
-  background:var(--bg);color:var(--ink);font-family:var(--sans);
-  font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden;
+  background:var(--paper);color:var(--ink);font-family:var(--sans);
+  font-size:16.5px;line-height:1.65;-webkit-font-smoothing:antialiased;
 }
-::selection{background:var(--green);color:var(--bg)}
-body::before{
-  content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
-  background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);
-  background-size:72px 72px;opacity:.35;
-  mask-image:radial-gradient(ellipse 90% 70% at 50% 0%,black 0%,transparent 75%);
-  -webkit-mask-image:radial-gradient(ellipse 90% 70% at 50% 0%,black 0%,transparent 75%);
-}
-body::after{
-  content:"";position:fixed;inset:0;z-index:50;pointer-events:none;opacity:.05;
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
-}
-.wrap{max-width:1060px;margin:0 auto;padding:0 28px;position:relative;z-index:1}
-a{color:inherit}
+::selection{background:var(--green);color:#fff}
+.wrap{max-width:980px;margin:0 auto;padding:0 24px}
+a{color:var(--green)}
 
-/* ---------- topbar ---------- */
-.topbar{
+/* ---------- nav ---------- */
+.nav{
   display:flex;justify-content:space-between;align-items:center;
-  padding:20px 0;border-bottom:1px solid var(--line);
-  font-family:var(--mono);font-size:12.5px;color:var(--ink-dim);
+  padding:26px 0;
 }
-.topbar .id{white-space:nowrap}
-.topbar .id b{color:var(--ink);font-weight:600;letter-spacing:.04em}
-.topbar .id span{color:var(--ink-faint)}
-.topbar nav{display:flex;gap:22px}
-.topbar a{color:var(--ink-dim);text-decoration:none;transition:color .15s}
-.topbar a:hover{color:var(--green)}
-.clock{color:var(--ink-faint);font-variant-numeric:tabular-nums}
-@media(max-width:720px){
-  .clock{display:none}
-  .topbar{flex-wrap:wrap;gap:12px}
-  .topbar nav{width:100%;gap:18px}
-}
+.nav .name{font-family:var(--disp);font-weight:700;font-size:17px;letter-spacing:-.01em;color:var(--ink);text-decoration:none}
+.nav .links{display:flex;gap:26px;align-items:center}
+.nav .links a{color:var(--ink-2);text-decoration:none;font-size:15px;font-weight:500;transition:color .15s}
+.nav .links a:hover{color:var(--ink)}
+@media(max-width:640px){.nav .links{gap:16px}.nav .links a{font-size:14px}}
 
 /* ---------- hero ---------- */
-.hero{padding:88px 0 64px;position:relative}
-.eyebrow{
-  font-family:var(--mono);font-size:12px;letter-spacing:.22em;
-  color:var(--green);text-transform:uppercase;margin-bottom:28px;
-  display:flex;align-items:center;gap:12px;
+.hero{padding:84px 0 72px}
+@media(max-width:640px){.hero{padding:56px 0 48px}}
+.hero h1{
+  font-family:var(--disp);font-weight:700;letter-spacing:-.035em;
+  font-size:clamp(38px,6.4vw,64px);line-height:1.06;max-width:17ch;
 }
-.eyebrow::before{content:"";width:34px;height:1px;background:var(--green)}
-h1{
-  font-family:var(--serif);font-weight:400;
-  font-size:clamp(42px,6.8vw,78px);line-height:1.05;letter-spacing:-.01em;max-width:14ch;
+.hero h1 .hl{color:var(--green)}
+.hero .sub{
+  margin-top:24px;max-width:560px;font-size:18.5px;line-height:1.6;color:var(--ink-2);
 }
-h1 em{font-style:italic;color:var(--green)}
-.hero p.lede{margin-top:28px;max-width:600px;font-size:17.5px;color:var(--ink-dim)}
-.hero p.lede strong{color:var(--ink);font-weight:500}
-.plain{
-  margin-top:20px;max-width:640px;border-left:2px solid var(--line-strong);
-  padding:6px 0 6px 18px;color:var(--ink-dim);font-size:15.5px;
+.hero .sub strong{color:var(--ink);font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:28px}
+.chip{
+  font-size:13.5px;font-weight:500;color:var(--ink-2);
+  border:1px solid var(--line-2);border-radius:99px;padding:6px 14px;background:var(--card);
 }
-.plain b{color:var(--ink);font-weight:500}
-.plain .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.18em;color:var(--ink-faint);display:block;margin-bottom:6px}
-.badges{display:flex;flex-wrap:wrap;gap:10px;margin-top:32px}
-.badge{
-  font-family:var(--mono);font-size:12px;padding:6px 12px;
-  border:1px solid var(--line-strong);border-radius:3px;color:var(--ink-dim);background:var(--bg-raise);
+.chip.key{color:var(--green);border-color:rgba(13,122,92,.3);background:var(--green-soft)}
+.cta-row{display:flex;gap:12px;margin-top:34px;flex-wrap:wrap}
+.btn{
+  font-family:var(--disp);font-weight:600;font-size:15px;text-decoration:none;
+  padding:13px 24px;border-radius:10px;transition:all .15s;display:inline-flex;align-items:center;gap:8px;
 }
-.badge.green{color:var(--green);border-color:rgba(86,211,100,.35);background:var(--green-dim)}
-.cursor{display:inline-block;width:.55em;height:1em;background:var(--green);vertical-align:-.12em;margin-left:6px;animation:blink 1.1s steps(1) infinite}
-@keyframes blink{50%{opacity:0}}
+.btn-dark{background:var(--ink);color:#fff}
+.btn-dark:hover{background:#000;transform:translateY(-1px)}
+.btn-line{border:1px solid var(--line-2);color:var(--ink);background:var(--card)}
+.btn-line:hover{border-color:var(--ink-3)}
 
 /* ---------- section scaffolding ---------- */
-section{padding:72px 0;border-top:1px solid var(--line)}
-.sec-head{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:18px;gap:16px;flex-wrap:wrap}
-.sec-label{font-family:var(--mono);font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-faint)}
-.sec-label b{color:var(--green);font-weight:500;margin-right:10px}
-h2{font-family:var(--serif);font-weight:400;font-size:clamp(28px,4vw,40px);line-height:1.15}
-h2 em{font-style:italic;color:var(--green)}
-.sec-intro{max-width:660px;color:var(--ink-dim);font-size:16px;margin-bottom:40px}
-.sec-intro strong{color:var(--ink);font-weight:500}
-.sec-intro a{color:var(--green);text-decoration:none;border-bottom:1px solid rgba(86,211,100,.4)}
+section{padding:64px 0}
+.sec-head{margin-bottom:34px}
+.kicker{
+  font-family:var(--mono);font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--green);font-weight:500;margin-bottom:10px;
+}
+h2{font-family:var(--disp);font-weight:700;letter-spacing:-.025em;font-size:clamp(26px,3.6vw,34px);line-height:1.15}
+.sec-head p{margin-top:12px;color:var(--ink-2);max-width:600px}
 
-/* ---------- headline result ---------- */
-.exhibit{
-  border:1px solid var(--line-strong);border-radius:6px;overflow:hidden;
-  background:linear-gradient(180deg,var(--bg-card),var(--bg-raise));
+/* ---------- proof card ---------- */
+.proof{
+  background:var(--card);border:1px solid var(--line);border-radius:16px;
+  box-shadow:0 1px 2px rgba(23,28,26,.04),0 8px 24px rgba(23,28,26,.05);
+  overflow:hidden;
 }
-.exhibit-head{
-  font-family:var(--mono);font-size:12px;color:var(--ink-faint);
-  padding:14px 26px;border-bottom:1px dashed var(--line-strong);
-  display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;
+.proof-grid{display:grid;grid-template-columns:1fr 1fr 1fr;border-bottom:1px solid var(--line)}
+@media(max-width:640px){.proof-grid{grid-template-columns:1fr}}
+.proof-cell{padding:30px 28px;border-right:1px solid var(--line)}
+.proof-cell:last-child{border-right:none}
+@media(max-width:640px){.proof-cell{border-right:none;border-bottom:1px solid var(--line)}.proof-cell:last-child{border-bottom:none}}
+.proof-cell .k{font-family:var(--mono);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);margin-bottom:8px}
+.proof-cell .v{font-family:var(--disp);font-weight:700;letter-spacing:-.02em;font-size:clamp(28px,3.8vw,40px);line-height:1}
+.v-g{color:var(--green)}.v-r{color:var(--red)}
+.proof-foot{padding:22px 28px;display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap}
+.proof-foot p{color:var(--ink-2);font-size:15.5px;max-width:580px}
+.proof-foot p strong{color:var(--ink);font-weight:600}
+.arrow-link{
+  font-family:var(--disp);font-weight:600;font-size:15px;color:var(--green);text-decoration:none;white-space:nowrap;
 }
-.exhibit-head .path{color:var(--ink-dim)}
-.exhibit-body{display:grid;grid-template-columns:1fr 1fr 1fr}
-@media(max-width:720px){.exhibit-body{grid-template-columns:1fr}}
-.cell{padding:28px 26px;border-right:1px dashed var(--line-strong)}
-.cell:last-child{border-right:none}
-@media(max-width:720px){.cell{border-right:none;border-bottom:1px dashed var(--line-strong)}.cell:last-child{border-bottom:none}}
-.cell .k{font-family:var(--mono);font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-faint);margin-bottom:10px}
-.cell .v{font-family:var(--serif);font-size:clamp(34px,4.6vw,50px);line-height:1}
-.v.avoid{color:var(--ink)}.v.ret{color:var(--green)}.v.verdict{color:var(--red)}
-.exhibit-foot{
-  padding:20px 26px;border-top:1px dashed var(--line-strong);
-  display:flex;gap:20px;align-items:center;flex-wrap:wrap;justify-content:space-between;
-}
-.exhibit-foot p{color:var(--ink-dim);font-size:15px;max-width:560px}
-.exhibit-foot p strong{color:var(--ink);font-weight:500}
-.exhibit-foot a.how{
-  font-family:var(--mono);font-size:13px;color:var(--green);text-decoration:none;
-  border:1px solid rgba(86,211,100,.35);border-radius:4px;padding:10px 16px;white-space:nowrap;
-  transition:all .15s;
-}
-.exhibit-foot a.how:hover{background:var(--green-dim)}
+.arrow-link:hover{text-decoration:underline}
 
-/* ---------- walkthrough steps ---------- */
-.runmeta{
-  font-family:var(--mono);font-size:12px;color:var(--ink-faint);
-  border:1px dashed var(--line-strong);border-radius:6px;padding:14px 20px;margin-bottom:44px;
-  display:flex;gap:26px;flex-wrap:wrap;
+/* ---------- project cards ---------- */
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+@media(max-width:860px){.cards{grid-template-columns:1fr}}
+.card{
+  background:var(--card);border:1px solid var(--line);border-radius:16px;padding:26px;
+  display:flex;flex-direction:column;gap:0;transition:all .18s;
+  box-shadow:0 1px 2px rgba(23,28,26,.03);
 }
-.runmeta b{color:var(--ink-dim);font-weight:500}
-.steps{position:relative}
-.steps::before{content:"";position:absolute;left:19px;top:8px;bottom:8px;width:1px;background:var(--line-strong)}
-.step{position:relative;padding:0 0 52px 72px}
-.step:last-child{padding-bottom:0}
-.step-dot{
-  position:absolute;left:0;top:0;width:40px;height:40px;border-radius:50%;
-  border:1px solid var(--line-strong);background:var(--bg);
-  display:flex;align-items:center;justify-content:center;
-  font-family:var(--mono);font-size:13px;color:var(--green);
-}
-.step h3{font-family:var(--serif);font-weight:400;font-size:25px;margin-bottom:6px;line-height:1.2;padding-top:6px}
-.step .sub{font-family:var(--mono);font-size:12px;color:var(--ink-faint);margin-bottom:16px;letter-spacing:.06em}
-.step p{color:var(--ink-dim);font-size:15.5px;max-width:660px;margin-bottom:14px}
-.step p strong{color:var(--ink);font-weight:500}
-.kv{
-  display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;
-  background:var(--line);border:1px solid var(--line-strong);border-radius:6px;overflow:hidden;
-  margin:18px 0;max-width:720px;
-}
-.kv>div{background:var(--bg-card);padding:14px 16px}
-.kv .kk{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-faint);margin-bottom:6px}
-.kv .vv{font-family:var(--mono);font-size:14.5px;color:var(--ink)}
-.kv .vv.miss{color:var(--amber)}
-.kv .vv.bad{color:var(--red)}
-.kv .vv.good{color:var(--green)}
-.quote{
-  border-left:2px solid var(--line-strong);padding:10px 0 10px 20px;margin:16px 0;max-width:660px;
-}
-.quote .who{font-family:var(--mono);font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--green);margin-bottom:6px}
-.quote .who.bear{color:var(--red)}
-.quote .who.neutral{color:var(--amber)}
-.quote p{font-style:italic;color:var(--ink-dim);font-size:15px;margin:0}
-.why{
-  font-family:var(--mono);font-size:12.5px;color:var(--green);
-  margin-top:16px;max-width:680px;line-height:1.7;
-}
-.why::before{content:"// why it matters: ";color:var(--ink-faint)}
-.note{
-  border:1px solid rgba(227,179,65,.3);background:var(--amber-dim);border-radius:6px;
-  padding:16px 20px;margin:18px 0;max-width:720px;
-  font-size:14.5px;color:var(--ink-dim);
-}
-.note b{color:var(--amber);font-weight:500;font-family:var(--mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;display:block;margin-bottom:6px}
-.note a{color:var(--amber)}
-.verdict-line{
-  font-family:var(--mono);font-size:13.5px;color:var(--ink-dim);
-  border:1px solid var(--line-strong);border-left:3px solid var(--red);border-radius:4px;
-  background:var(--bg-card);padding:16px 20px;margin:18px 0;max-width:720px;line-height:1.8;
-}
-.verdict-line .r{color:var(--red)}
-.artifact-links{display:flex;gap:12px;flex-wrap:wrap;margin-top:8px}
-.alink{
-  font-family:var(--mono);font-size:12px;color:var(--ink-dim);text-decoration:none;
-  border:1px solid var(--line-strong);border-radius:4px;padding:8px 14px;transition:all .15s;
-}
-.alink:hover{border-color:var(--green);color:var(--green)}
+.card:hover{transform:translateY(-3px);box-shadow:0 6px 24px rgba(23,28,26,.08);border-color:var(--line-2)}
+.card h3{font-family:var(--disp);font-weight:600;font-size:19px;letter-spacing:-.015em;margin-bottom:10px}
+.card p{font-size:14.5px;color:var(--ink-2);flex:1}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0 18px}
+.tag{font-family:var(--mono);font-size:11.5px;color:var(--ink-2);background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:3px 8px}
+.tag.g{color:var(--green);background:var(--green-soft);border-color:rgba(13,122,92,.25)}
+.tag.r{color:var(--red);background:var(--red-soft);border-color:rgba(194,64,47,.25)}
+.tag.a{color:var(--amber);background:var(--amber-soft);border-color:rgba(138,100,0,.25)}
+.card-links{display:flex;gap:16px}
+.card-links a{font-size:14px;font-weight:600;font-family:var(--disp);text-decoration:none;color:var(--green)}
+.card-links a:hover{text-decoration:underline}
+.card-links a.dim{color:var(--ink-3)}
 
-/* ---------- metric definitions ---------- */
-.defs{border:1px solid var(--line-strong);border-radius:6px;overflow:hidden;background:var(--bg-card)}
-.def{display:grid;grid-template-columns:240px 1fr;border-bottom:1px solid var(--line)}
-.def:last-child{border-bottom:none}
-.def>div{padding:24px}
-@media(max-width:780px){.def{grid-template-columns:1fr}.def>div{padding:16px 20px}.def .dv{padding-bottom:0}}
-.def .dv .big{font-family:var(--serif);font-size:34px;line-height:1.05}
-.def .dv .big.pos{color:var(--green)}.def .dv .big.neg{color:var(--red)}
-.def .dv .dl{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-faint);margin-top:8px;line-height:1.6}
-.def .dx p{font-size:14.5px;color:var(--ink-dim);max-width:620px}
-.def .dx p strong{color:var(--ink);font-weight:500}
-.def .dx .cav{font-family:var(--mono);font-size:12px;color:var(--amber);margin-top:10px}
-.def .dx .cav::before{content:"caveat — ";color:var(--ink-faint)}
-
-/* ---------- stack table ---------- */
-.ledger{border:1px solid var(--line-strong);border-radius:6px;overflow:hidden;background:var(--bg-card)}
-.row{display:grid;grid-template-columns:200px 1fr 260px;border-bottom:1px solid var(--line);transition:background .15s}
-.row:last-child{border-bottom:none}
-.row:not(.row-head):hover{background:var(--bg-raise)}
-.row>div{padding:22px 24px}
-.row-head{font-family:var(--mono);font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-faint);background:var(--bg-raise)}
-.row-head>div{padding:12px 24px}
-.layer-name{font-family:var(--mono);font-size:13.5px;color:var(--green)}
-.layer-name span{display:block;color:var(--ink-faint);font-size:11.5px;margin-top:4px}
-.layer-desc{font-size:14.5px;color:var(--ink-dim)}
-.layer-desc strong{color:var(--ink);font-weight:500}
-.layer-status{font-family:var(--mono);font-size:12.5px;color:var(--amber)}
-@media(max-width:860px){.row{grid-template-columns:1fr}.row>div{padding:14px 20px}.row-head{display:none}.row{padding:8px 0}}
-.stack-links{display:flex;gap:14px;margin-top:30px;flex-wrap:wrap}
-.btn{font-family:var(--mono);font-size:13.5px;text-decoration:none;padding:12px 22px;border-radius:4px;transition:all .15s;display:inline-flex;align-items:center;gap:9px}
-.btn-primary{background:var(--green);color:var(--bg);font-weight:600}
-.btn-primary:hover{background:#6fe07c;transform:translateY(-1px)}
-.btn-ghost{border:1px solid var(--line-strong);color:var(--ink-dim)}
-.btn-ghost:hover{border-color:var(--green);color:var(--green)}
-
-/* ---------- built vs used ---------- */
-.built-grid{display:grid;grid-template-columns:1fr 1fr;gap:28px}
-@media(max-width:780px){.built-grid{grid-template-columns:1fr}}
-.built-col{border:1px solid var(--line-strong);border-radius:6px;background:var(--bg-card);padding:26px}
-.built-col h3{font-family:var(--mono);font-size:12.5px;letter-spacing:.16em;text-transform:uppercase;font-weight:600;margin-bottom:18px}
-.built-col.mine h3{color:var(--green)}
-.built-col.theirs h3{color:var(--ink-faint)}
-.built-col ul{list-style:none}
-.built-col li{
-  padding:10px 0;border-bottom:1px dashed var(--line);font-size:14.5px;color:var(--ink-dim);
+/* ---------- writing ---------- */
+.posts{border-top:1px solid var(--line)}
+.post{
+  display:grid;grid-template-columns:1fr auto;gap:18px;align-items:baseline;
+  padding:22px 2px;border-bottom:1px solid var(--line);text-decoration:none;transition:background .15s;
 }
-.built-col li:last-child{border-bottom:none}
-.built-col li strong{color:var(--ink);font-weight:500}
+.post:hover{background:var(--card)}
+.post .t{font-family:var(--disp);font-weight:600;font-size:18.5px;letter-spacing:-.01em;color:var(--ink)}
+.post .d{font-size:14.5px;color:var(--ink-2);margin-top:5px;max-width:580px}
+.post .m{font-family:var(--mono);font-size:12.5px;color:var(--ink-3);white-space:nowrap}
+@media(max-width:640px){.post{grid-template-columns:1fr}}
 
-/* ---------- principles ---------- */
-.principles{display:grid;grid-template-columns:repeat(3,1fr);gap:28px}
-@media(max-width:860px){.principles{grid-template-columns:1fr}}
-.principle{padding-top:22px;border-top:2px solid var(--line-strong)}
-.principle .n{font-family:var(--mono);font-size:12px;color:var(--green);margin-bottom:14px;letter-spacing:.1em}
-.principle h3{font-family:var(--serif);font-weight:400;font-size:24px;margin-bottom:10px;line-height:1.2}
-.principle p{font-size:14.5px;color:var(--ink-dim)}
+/* ---------- about ---------- */
+.about-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:48px;align-items:start}
+@media(max-width:860px){.about-grid{grid-template-columns:1fr}}
+.about-grid>div>p{color:var(--ink-2);margin-bottom:16px;font-size:16px}
+.about-grid p strong{color:var(--ink);font-weight:600}
+.timeline{border-top:1px solid var(--line)}
+.tl-row{display:flex;gap:18px;padding:13px 2px;border-bottom:1px solid var(--line);font-size:14.5px;align-items:baseline}
+.tl-row .yr{font-family:var(--mono);font-size:12.5px;color:var(--ink-3);min-width:74px}
+.tl-row .what{color:var(--ink-2)}
+.tl-row .what b{color:var(--ink);font-weight:600}
 
-/* ---------- now ---------- */
-.now-grid{display:grid;grid-template-columns:1.2fr .8fr;gap:48px;align-items:start}
-@media(max-width:860px){.now-grid{grid-template-columns:1fr}}
-.now-grid p{color:var(--ink-dim);font-size:16px;margin-bottom:18px}
-.now-grid p strong{color:var(--ink);font-weight:500}
-.term{
-  font-family:var(--mono);font-size:12.5px;line-height:1.9;
-  border:1px solid var(--line-strong);border-radius:6px;background:#080c0a;
-  padding:20px 22px;color:var(--ink-dim);
+/* ---------- contact band ---------- */
+.contact{
+  background:var(--ink);border-radius:20px;padding:56px 48px;margin:24px 0 64px;color:#fff;
 }
-.term .cm{color:var(--ink-faint)}.term .g{color:var(--green)}.term .a{color:var(--amber)}.term .r{color:var(--red)}
+@media(max-width:640px){.contact{padding:40px 26px}}
+.contact h2{color:#fff;max-width:22ch}
+.contact p{color:rgba(255,255,255,.75);margin-top:14px;max-width:540px}
+.contact p strong{color:#fff;font-weight:600}
+.contact .cta-row{margin-top:30px}
+.btn-green{background:#19b885;color:#06231a}
+.btn-green:hover{background:#27cf98;transform:translateY(-1px)}
+.btn-ghostw{border:1px solid rgba(255,255,255,.3);color:#fff}
+.btn-ghostw:hover{border-color:rgba(255,255,255,.6)}
 
-/* ---------- background ledger ---------- */
-.bg-list{border-top:1px solid var(--line)}
-.bg-row{
-  display:grid;grid-template-columns:150px 1fr auto;gap:20px;
-  padding:18px 4px;border-bottom:1px solid var(--line);align-items:baseline;transition:background .15s;
-}
-.bg-row:hover{background:var(--bg-raise)}
-.bg-row .yr{font-family:var(--mono);font-size:13px;color:var(--ink-faint)}
-.bg-row .what{font-size:15.5px}
-.bg-row .what span{color:var(--ink-dim)}
-.bg-row .tag{font-family:var(--mono);font-size:11.5px;color:var(--ink-faint);text-transform:uppercase;letter-spacing:.1em}
-@media(max-width:720px){.bg-row{grid-template-columns:1fr}.bg-row .tag{display:none}}
-
-/* ---------- contact / footer ---------- */
-.contact{padding:96px 0 80px}
-.contact h2{max-width:20ch;margin-bottom:26px}
-.contact p{max-width:560px;color:var(--ink-dim);margin-bottom:36px;font-size:17px}
-.contact p strong{color:var(--ink);font-weight:500}
-.contact-links{display:flex;gap:14px;flex-wrap:wrap}
+/* ---------- footer ---------- */
 footer{
-  border-top:1px solid var(--line);padding:26px 0 40px;
-  font-family:var(--mono);font-size:12px;color:var(--ink-faint);
-  display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;
+  padding:0 0 44px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  font-size:13px;color:var(--ink-3);
 }
-footer .ok{color:var(--green)}
-
-/* ---------- reveal ---------- */
-.reveal{opacity:0;transform:translateY(18px);transition:opacity .7s ease,transform .7s ease}
-.reveal.in{opacity:1;transform:none}
-.d1{transition-delay:.08s}.d2{transition-delay:.16s}.d3{transition-delay:.24s}
-@media(prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}.cursor{animation:none}}
-
-/* ---------- writing list ---------- */
-.writing-list{border-top:1px solid var(--line)}
-.writing-row{
-  display:grid;grid-template-columns:1fr auto;gap:20px;align-items:baseline;
-  padding:20px 4px;border-bottom:1px solid var(--line);text-decoration:none;transition:background .15s;
-}
-.writing-row:hover{background:var(--bg-raise)}
-.writing-row .t{font-family:var(--serif);font-size:22px;color:var(--ink);line-height:1.25}
-.writing-row .t em{font-style:italic;color:var(--green)}
-.writing-row .d{font-size:14px;color:var(--ink-dim);margin-top:6px;max-width:620px}
-.writing-row .m{font-family:var(--mono);font-size:12px;color:var(--ink-faint);white-space:nowrap;text-align:right;line-height:1.9}
-@media(max-width:720px){.writing-row{grid-template-columns:1fr}.writing-row .m{text-align:left}}
-
-/* ---------- colophon ---------- */
-.colophon{
-  border-top:1px solid var(--line);padding:24px 0 0;margin-top:0;
-  font-family:var(--mono);font-size:12px;color:var(--ink-faint);line-height:2.1;
-}
-.colophon .lbl{color:var(--ink-dim)}
-.colophon a{color:var(--ink-dim);text-decoration:none;border-bottom:1px solid var(--line-strong)}
-.colophon a:hover{color:var(--green)}
+footer a{color:var(--ink-3)}
 </style>
-<noscript><style>.reveal{opacity:1;transform:none}.clock{display:none}</style></noscript>
 </head>
 <body>
-
 <div class="wrap">
-  <header class="topbar">
-    <div class="id"><b>CHENGHAN WU</b> <span>· 吴承瀚</span></div>
-    <nav>
-      <a href="#run">one run</a>
-      <a href="#numbers">numbers</a>
-      <a href="#system">system</a>
-      <a href="#writing">writing</a>
-      <a href="#contact">contact</a>
-    </nav>
-    <div class="clock" id="clock">— UTC</div>
-  </header>
+
+  <nav class="nav">
+    <a class="name" href="/">Chenghan Wu</a>
+    <div class="links">
+      <a href="#work">Work</a>
+      <a href="#writing">Writing</a>
+      <a href="#about">About</a>
+      <a href="mailto:cwu339@gmail.com">Contact</a>
+    </div>
+  </nav>
 
   <!-- HERO -->
-  <section class="hero" style="border-top:none">
-    <div class="eyebrow reveal">research engineering · crypto markets</div>
-    <h1 class="reveal d1">I build research systems that <em>admit when they're wrong</em><span class="cursor"></span></h1>
-    <p class="lede reveal d2">
-      Statistics-trained (UW–Madison, Boston University). I design <strong>falsifiable crypto research
-      infrastructure</strong> — explicit baselines, significance gates, audited real-capital execution,
-      and written failure records.
+  <header class="hero">
+    <h1>I build crypto research systems that <span class="hl">admit when they're wrong.</span></h1>
+    <p class="sub">
+      Statistics-trained researcher (UW–Madison, Boston University). My systems make a market call,
+      wait, fetch what actually happened, and <strong>grade themselves in writing</strong> — baselines,
+      significance gates, audited execution.
     </p>
-    <div class="plain reveal d2">
-      <span class="lbl">IN PLAIN TERMS</span>
-      My systems make a daily market call, wait for the horizon to pass, fetch what actually happened,
-      and <b>grade their own call</b> — against a baseline, with a significance test, in writing.
-      This page walks through <b>one real run, end to end</b>, so you can judge the work, not the styling.
+    <div class="chips">
+      <span class="chip key">Hong Kong Top Talent Pass — no sponsorship needed</span>
+      <span class="chip">Shenzhen ⇄ Hong Kong</span>
+      <span class="chip">Quant research · Research engineering · DeFi risk</span>
     </div>
-    <div class="badges reveal d3">
-      <span class="badge green">HK Top Talent Pass holder</span>
-      <span class="badge">Shenzhen ⇄ Hong Kong</span>
-      <span class="badge">quant research · research eng · DeFi risk</span>
+    <div class="cta-row">
+      <a class="btn btn-dark" href="https://github.com/cwu339-pixel" target="_blank" rel="noopener">GitHub</a>
+      <a class="btn btn-line" href="https://www.linkedin.com/in/chenghan-wu" target="_blank" rel="noopener">LinkedIn</a>
+      <a class="btn btn-line" href="mailto:cwu339@gmail.com">Email me</a>
     </div>
-  </section>
+  </header>
 
-  <!-- HEADLINE RESULT -->
-  <section id="exhibit">
-    <div class="sec-head reveal">
-      <div class="sec-label"><b>01</b> the headline result</div>
-      <h2>One ledger entry. The rest of this<br>page explains <em>how it was produced.</em></h2>
+  <!-- PROOF -->
+  <section id="proof" style="padding-top:8px">
+    <div class="sec-head">
+      <div class="kicker">The one result to look at first</div>
+      <h2>My system called AVOID. The market went up 6.74%. <br>It wrote down its own miss.</h2>
     </div>
-    <div class="exhibit reveal d1">
-      <div class="exhibit-head">
-        <span class="path">01-research/artifacts/research-card_honest-miss_BTC_2026-03-31.md</span>
-        <span>asset: BTC · horizon: 7d</span>
+    <div class="proof">
+      <div class="proof-grid">
+        <div class="proof-cell"><div class="k">System decision · 2026-03-31</div><div class="v">AVOID</div></div>
+        <div class="proof-cell"><div class="k">Realized 7-day return</div><div class="v v-g">+6.74%</div></div>
+        <div class="proof-cell"><div class="k">Self-assigned verdict</div><div class="v v-r">incorrect</div></div>
       </div>
-      <div class="exhibit-body">
-        <div class="cell"><div class="k">system decision</div><div class="v avoid">AVOID</div></div>
-        <div class="cell"><div class="k">realized 7-day return</div><div class="v ret">+6.74%</div></div>
-        <div class="cell"><div class="k">self-assigned verdict</div><div class="v verdict">incorrect</div></div>
-      </div>
-      <div class="exhibit-foot">
+      <div class="proof-foot">
         <p>
-          On 2026-03-31 my research system said <strong>avoid BTC</strong>. BTC went up 6.74% over the next
-          seven days, and the system <strong>labeled its own call wrong</strong> — automatically, in a
-          public, verifiable artifact. Most "AI crypto" tools never check. Mine is built around checking.
+          A real, public ledger entry — the review was scheduled before the outcome was known, scored
+          automatically, and shipped untouched. <strong>Most "AI crypto" tools never check whether they
+          were right. Mine is built around checking.</strong>
         </p>
-        <a class="how" href="#run">how? step by step ↓</a>
+        <a class="arrow-link" href="walkthrough.html">See how it was produced, step by step →</a>
       </div>
     </div>
   </section>
 
-  <!-- WALKTHROUGH -->
-  <section id="run">
-    <div class="sec-head reveal">
-      <div class="sec-label"><b>02</b> one run, end to end</div>
-      <h2>What actually happens<br>inside <em>a single run.</em></h2>
+  <!-- WORK -->
+  <section id="work">
+    <div class="sec-head">
+      <div class="kicker">Selected work</div>
+      <h2>Systems, not notebooks.</h2>
+      <p>Each one runs end to end, keeps an audit trail, and states exactly what it does not claim.</p>
     </div>
-    <p class="sec-intro reveal">
-      Everything below is taken verbatim from the sanitized run artifact —
-      <a href="https://github.com/cwu339-pixel/crypto-decision-stack/blob/main/01-research/artifacts/research-card_honest-miss_BTC_2026-03-31.md" target="_blank" rel="noopener">read the raw card on GitHub</a>
-      and check every number against this page.
-    </p>
-    <div class="runmeta reveal">
-      <span>run_id: <b>r_20260331T065421Z_BTC</b></span>
-      <span>as_of: <b>2026-03-31</b></span>
-      <span>horizon: <b>7 days</b></span>
-      <span>thesis: <b>daily BTC multi-horizon check</b></span>
-    </div>
-
-    <div class="steps">
-      <!-- STEP 1 -->
-      <div class="step reveal">
-        <div class="step-dot">1</div>
-        <h3>Snapshot the market — and record what's missing</h3>
-        <div class="sub">data_collection → feature_engineering</div>
-        <p>The run freezes a reproducible snapshot of market structure. Same inputs, same card — every time.</p>
-        <div class="kv">
-          <div><div class="kk">BTC close</div><div class="vv">$67,401</div></div>
-          <div><div class="kk">vs 200-day SMA</div><div class="vv bad">−25.6%</div></div>
-          <div><div class="kk">regime</div><div class="vv bad">bear_trend</div></div>
-          <div><div class="kk">30d realized vol</div><div class="vv">50.1</div></div>
-          <div><div class="kk">MC / TVL</div><div class="vv">2.57</div></div>
-          <div><div class="kk">funding rate</div><div class="vv miss">missing</div></div>
-        </div>
+    <div class="cards">
+      <div class="card">
+        <h3>crypto-decision-stack</h3>
         <p>
-          The derivatives feed was unavailable that day (<span style="font-family:var(--mono);font-size:13px;color:var(--amber)">coinglass:missing_api_key</span>).
-          The system doesn't interpolate or pretend — it writes the gap onto the face of the card as a
-          first-class <strong>coverage gap</strong>, and the gap itself becomes an input to the decision.
+          Research → gated decision → audited real-capital execution, assembled from three systems I
+          built and ran. Public, sanitized artifacts from real runs — including the wrong calls.
         </p>
-        <div class="why">most pipelines silently degrade when a feed dies. This one makes missing data a visible, decision-relevant fact.</div>
+        <div class="tags">
+          <span class="tag g">McNemar PASS</span>
+          <span class="tag a">no alpha claim</span>
+          <span class="tag r">live_use = false</span>
+        </div>
+        <div class="card-links">
+          <a href="https://github.com/cwu339-pixel/crypto-decision-stack" target="_blank" rel="noopener">GitHub →</a>
+          <a class="dim" href="walkthrough.html">Walkthrough →</a>
+        </div>
       </div>
-
-      <!-- STEP 2 -->
-      <div class="step reveal">
-        <div class="step-dot">2</div>
-        <h3>Eight roles argue about it</h3>
-        <div class="sub">multi_role_analysis — technical · DeFi · derivatives · news · bull · bear · risk · arbiter</div>
+      <div class="card">
+        <h3>crypto-market-data-layer</h3>
         <p>
-          Four analyst roles read the snapshot from different angles, then bull and bear researchers argue,
-          and three risk personas fight over sizing before a final arbiter rules:
+          Live daily decision ledger: a market-data admission layer plus a rule-based daily call,
+          scored at T+7 and T+30 against a null baseline. Running since June 2026; reaches its minimum
+          sample (~30 rows) mid-July.
         </p>
-        <div class="quote">
-          <div class="who">aggressive risk</div>
-          <p>"Technical momentum and a score of 38 leave room to press for upside… Waiting for every feed to clear can mean missing the move."</p>
+        <div class="tags">
+          <span class="tag g">live, daily</span>
+          <span class="tag a">claim: none until n≥30</span>
         </div>
-        <div class="quote">
-          <div class="who bear">conservative risk</div>
-          <p>"Coverage gaps and incomplete derivatives visibility dominate the risk picture. Funding=None and gaps=['coinglass:missing_api_key'] do not justify leaning in."</p>
+        <div class="card-links">
+          <a href="mailto:cwu339@gmail.com?subject=Walk%20me%20through%20the%20live%20ledger">Private while live — ask me →</a>
         </div>
-        <div class="quote">
-          <div class="who neutral">neutral risk — the ruling direction</div>
-          <p>"The aggressive case is directionally understandable, but the conservative case is stronger until confirmation improves."</p>
-        </div>
-        <div class="note">
-          <b>honesty note — read this</b>
-          On this particular run, all 8 roles executed in <strong>deterministic fallback mode</strong> (no LLM key
-          was configured — 0&nbsp;ms latencies, logged per role in the artifact). This card demonstrates the
-          <strong>review loop</strong>, not LLM debate. For the genuine multi-role LLM run — 7 of 8 roles
-          prompt-driven with real multi-second latencies, and the arbiter's fallback stated rather than hidden —
-          see the <a href="https://github.com/cwu339-pixel/crypto-decision-stack/blob/main/01-research/artifacts/research-card_real-llm-debate_BTC_2026-03-26.md" target="_blank" rel="noopener">2026-03-26 LLM-debate card</a>.
-          Each artifact tells you exactly which mode produced it.
-        </div>
-        <div class="why">role disagreement is preserved, not averaged away — and every card discloses whether a real LLM or a deterministic rule produced each role's output.</div>
       </div>
-
-      <!-- STEP 3 -->
-      <div class="step reveal">
-        <div class="step-dot">3</div>
-        <h3>A gate decides — not the model's confidence</h3>
-        <div class="sub">decisioning — scorecard + guard rules</div>
+      <div class="card">
+        <h3>Earlier research base</h3>
         <p>
-          The quantitative scorecard printed <strong>38 / 100 (low)</strong>. Three guard conditions fired —
-          <span style="font-family:var(--mono);font-size:13px;color:var(--amber)">low_confidence · coverage_gaps · evidence_incomplete</span> —
-          and the guard outranks everything else. Output: <strong>AVOID</strong>, tactical exposure capped
-          at <strong>0% of portfolio</strong>, with written re-entry conditions (e.g. five consecutive daily
-          closes above the 200-SMA with rising MACD → upgrade).
+          Multi-factor BTC backtesting (fear &amp; greed regimes), a daily Web3 intelligence pipeline,
+          and 10+ public crypto repos that led to the systems above.
         </p>
-        <div class="why">no model — LLM or otherwise — can promote its own output here. Promotion is earned by evidence clearing explicit rules, the same discipline a risk desk applies to a junior trader.</div>
-      </div>
-
-      <!-- STEP 4 -->
-      <div class="step reveal">
-        <div class="step-dot">4</div>
-        <h3>The call schedules its own judgment day</h3>
-        <div class="sub">review_loop — scheduled at decision time</div>
-        <p>
-          The moment the card was written, a review was scheduled for <strong>2026-04-07</strong> — before
-          anyone knew the outcome. After the horizon passed, the system fetched the realized forward return
-          and scored its own call:
-        </p>
-        <div class="verdict-line">
-          reviewed_at: 2026-04-09 · observed_forward_return: +6.74% · decision_outcome: <span class="r">incorrect</span><br>
-          "Initial decision was avoid. Observed forward return was 6.74% over the review horizon, so the call was <span class="r">incorrect</span>."
+        <div class="tags">
+          <span class="tag">backtesting</span>
+          <span class="tag">data pipelines</span>
         </div>
-        <p>
-          That sentence was generated and stored by the system itself, and shipped in the public repo
-          untouched. The miss is permanent ledger history — it cannot be quietly deleted later.
-        </p>
-        <div class="why">a research process you can trust isn't one that's always right — it's one whose track record you can't curate after the fact.</div>
-        <div class="artifact-links">
-          <a class="alink" href="https://github.com/cwu339-pixel/crypto-decision-stack/blob/main/01-research/artifacts/research-card_honest-miss_BTC_2026-03-31.md" target="_blank" rel="noopener">raw artifact: the miss ↗</a>
-          <a class="alink" href="https://github.com/cwu339-pixel/crypto-decision-stack/blob/main/01-research/artifacts/research-card_real-llm-debate_BTC_2026-03-26.md" target="_blank" rel="noopener">raw artifact: LLM debate run ↗</a>
-          <a class="alink" href="https://github.com/cwu339-pixel/crypto-decision-stack/blob/main/01-research/artifacts/btc-benchmark-summary.md" target="_blank" rel="noopener">raw artifact: benchmark scoreboard ↗</a>
+        <div class="card-links">
+          <a href="https://github.com/cwu339-pixel?tab=repositories" target="_blank" rel="noopener">All repos →</a>
         </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- NUMBERS, EXPLAINED -->
-  <section id="numbers">
-    <div class="sec-head reveal">
-      <div class="sec-label"><b>03</b> the numbers, defined</div>
-      <h2>Every metric, with its task,<br>its baseline, and <em>its caveat.</em></h2>
-    </div>
-    <p class="sec-intro reveal">
-      The prediction task: each day, call <strong>buy / hold / avoid</strong> on BTC over a 3-day and 7-day
-      horizon. A call counts as correct if the realized forward return matches its direction. Here is what
-      each number on this page actually means:
-    </p>
-    <div class="defs reveal d1">
-      <div class="def">
-        <div class="dv"><div class="big pos">+4.49 pts</div><div class="dl">BTC 7d · 53.94% vs 49.45% baseline · n = 1,179</div></div>
-        <div class="dx">
-          <p>
-            Accuracy of the <strong>deterministic scoring stack</strong> backtested on 1,179 daily samples
-            from 2023 onward, against a naive baseline (the no-skill strategy on the same days — 49.45%,
-            roughly a coin flip). The 3-day horizon shows +3.72 pts on n = 1,183.
-          </p>
-          <p class="cav">this benchmarks the rule stack, not the LLM layer. It is framework QA, not tradeable alpha.</p>
-        </div>
-      </div>
-      <div class="def">
-        <div class="dv"><div class="big pos">PASS</div><div class="dl">McNemar test · p &lt; 0.1 · convergence gate</div></div>
-        <div class="dx">
-          <p>
-            <strong>McNemar's test</strong> looks only at days where the system and the baseline disagree,
-            and asks: does the system win those disagreements more often than chance would allow? p &lt; 0.1
-            means the +4.49 pt edge is unlikely to be luck at this sample size. It's one of four conditions
-            in the convergence gate (edge ≥ +3 pts, 7d stability, regime guard) — all four must pass.
-          </p>
-          <p class="cav">p &lt; 0.1 is a deliberately loose gate for a P0 system. It blocks self-deception; it doesn't certify an edge.</p>
-        </div>
-      </div>
-      <div class="def">
-        <div class="dv"><div class="big">10 / 13</div><div class="dl">live scheduled reviews completed · 76.9%</div></div>
-        <div class="dx">
-          <p>
-            The <strong>live</strong> review loop (as opposed to the backtest above): 13 real calls scheduled
-            their own post-horizon reviews; 10 have been fetched and scored so far. The 2026-03-31 miss
-            you saw above is one of them.
-          </p>
-          <p class="cav">n = 13 is far too small to mean anything statistically. It demonstrates the loop works, nothing more.</p>
-        </div>
-      </div>
-      <div class="def">
-        <div class="dv"><div class="big neg">−4.88%</div><div class="dl">real-capital probe · 6 positions · Solana</div></div>
-        <div class="dx">
-          <p>
-            A deliberately tiny real-money probe to validate <strong>execution plumbing</strong> end to end —
-            order placement, fills, and an audit ledger a reviewer can reconcile against the wallet,
-            position by position. The audit ledger states verbatim that this implies no validated alpha.
-          </p>
-          <p class="cav">the loss is kept on this page on purpose. Hiding it would defeat the entire design.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- SYSTEM -->
-  <section id="system">
-    <div class="sec-head reveal">
-      <div class="sec-label"><b>04</b> the system behind the run</div>
-      <h2>Three layers: research →<br>gated decision → <em>audited execution.</em></h2>
-    </div>
-    <p class="sec-intro reveal">
-      The run you just walked through is the research layer of <strong>crypto-decision-stack</strong> —
-      three systems I built and ran independently, published as one sanitized public repo where
-      <strong>over-claiming is treated as a bug.</strong>
-    </p>
-    <div class="ledger reveal d1">
-      <div class="row row-head"><div>layer</div><div>what it proves</div><div>honest status</div></div>
-      <div class="row">
-        <div class="layer-name">01 · research<span>crypto-research-agent</span></div>
-        <div class="layer-desc">The walkthrough above: reproducible multi-role research runs that <strong>score their own calls</strong> against a baseline, with coverage gaps on the face of every card.</div>
-        <div class="layer-status">McNemar PASS · no proven alpha</div>
-      </div>
-      <div class="row">
-        <div class="layer-name">02 · decision<span>crypto-multi-debater</span></div>
-        <div class="layer-desc">Decision cards that hard-bound <strong>action / size / invalidation / review date</strong>, behind a promotion gate where gate rules outrank the model's confidence — run on ZEC and DOGE paper decisions.</div>
-        <div class="layer-status">9/30 paper reviewed · live_use = false</div>
-      </div>
-      <div class="row">
-        <div class="layer-name">03 · execution<span>defi_dd_copilot</span></div>
-        <div class="layer-desc">The <strong>real-capital Solana probe</strong> from the table above, with its reconcilable audit ledger.</div>
-        <div class="layer-status">net −4.88% · labeled no_alpha_yet</div>
-      </div>
-    </div>
-    <div class="stack-links reveal d2">
-      <a class="btn btn-primary" href="https://github.com/cwu339-pixel/crypto-decision-stack" target="_blank" rel="noopener">View the repo ↗</a>
-      <a class="btn btn-ghost" href="https://github.com/cwu339-pixel/crypto-decision-stack/blob/main/case-study.md" target="_blank" rel="noopener">Read the case study ↗</a>
-      <a class="btn btn-ghost" href="https://github.com/cwu339-pixel/crypto-decision-stack/blob/main/ARCHITECTURE.md" target="_blank" rel="noopener">Architecture ↗</a>
-    </div>
-  </section>
-
-  <!-- BUILT VS USED -->
-  <section id="built">
-    <div class="sec-head reveal">
-      <div class="sec-label"><b>05</b> authorship</div>
-      <h2>What I built vs.<br><em>what I stood on.</em></h2>
-    </div>
-    <div class="built-grid reveal d1">
-      <div class="built-col mine">
-        <h3>built by me</h3>
-        <ul>
-          <li><strong>Run orchestration</strong> — thesis → snapshot → features → roles → decision → scheduled review, every stage logged</li>
-          <li><strong>8-role analyst & debate design</strong> — role prompts, adversarial structure, arbiter rules, per-role execution logging</li>
-          <li><strong>Scorecard & promotion gates</strong> — guard conditions that outrank model confidence; <span style="font-family:var(--mono);font-size:13px">live_use_allowed=false</span> by design</li>
-          <li><strong>Self-scoring review loop</strong> — scheduled reviews, forward-return fetch, verdict assignment, McNemar benchmark harness</li>
-          <li><strong>Ledgers & audit trail</strong> — paper ledger, real-capital audit ledger, sanitization pipeline for publication</li>
-        </ul>
-      </div>
-      <div class="built-col theirs">
-        <h3>standing on</h3>
-        <ul>
-          <li><strong>Market data</strong> — OpenBB, DefiLlama, CoinGlass (when keyed)</li>
-          <li><strong>LLM APIs</strong> — Claude & OpenAI for prompt-driven roles</li>
-          <li><strong>Evidence layer</strong> — open_deep_research for citation collection</li>
-          <li><strong>Statistics</strong> — McNemar via standard Python stats tooling</li>
-          <li><strong>Python ecosystem</strong> — pandas, scheduled jobs, the usual</li>
-        </ul>
-      </div>
-    </div>
-  </section>
-
-  <!-- PRINCIPLES -->
-  <section id="principles">
-    <div class="sec-head reveal">
-      <div class="sec-label"><b>06</b> design rules</div>
-      <h2>Three rules every system <em>must obey.</em></h2>
-    </div>
-    <div class="principles">
-      <div class="principle reveal"><div class="n">RULE_01</div><h3>No claim without a baseline</h3><p>Accuracy means nothing in isolation. Every call is benchmarked against a naive baseline and a null distribution before anyone is allowed to feel good about it.</p></div>
-      <div class="principle reveal d1"><div class="n">RULE_02</div><h3>Gates outrank models</h3><p>A model's confidence score can never promote its own output. Promotion gates — sample size, significance, coverage — block the path until the evidence is real.</p></div>
-      <div class="principle reveal d2"><div class="n">RULE_03</div><h3>Misses get written down</h3><p>Every call schedules its own review. Wrong calls are labeled <span style="font-family:var(--mono);color:var(--red)">incorrect</span> in the ledger, permanently. Self-deception is the main risk being engineered against.</p></div>
-    </div>
-  </section>
-
-  <!-- NOW -->
-  <section id="now">
-    <div class="sec-head reveal">
-      <div class="sec-label"><b>07</b> currently running</div>
-      <h2>A live daily ledger,<br><em>accumulating its sample.</em></h2>
-    </div>
-    <div class="now-grid">
-      <div class="reveal d1">
-        <p>
-          <strong>crypto-market-data-layer</strong> — the same discipline, pointed at a harder problem:
-          a market-data admission layer plus a rule-based daily decision, logged to a paper ledger every
-          day and scored at <strong>T+7 and T+30 against a null baseline</strong> (the asset universe is
-          concentrated, so naive hit-rate is ruled out by construction).
-        </p>
-        <p>
-          Running since June 2026. The ledger reaches its minimum sample (~30 rows) mid-July — until then,
-          the honest answer to "does it work?" is <strong>"not enough data yet,"</strong> and that answer
-          is written into the system. Private while live; I'm happy to walk through it on a call.
-        </p>
-      </div>
-      <div class="term reveal d2">
-        <div><span class="cm"># daily_decision_ledger · status</span></div>
-        <div>schedule........ <span class="g">12:10 local, daemon</span></div>
-        <div>scoring......... <span class="g">T+7 / T+30 vs null</span></div>
-        <div>sample.......... <span class="a">accumulating → n=30</span></div>
-        <div>first_review.... <span class="g">2026-06-16</span></div>
-        <div>live_use........ <span class="r">false</span> <span class="cm"># by design</span></div>
-        <div>claim........... <span class="a">none until n≥30</span></div>
       </div>
     </div>
   </section>
 
   <!-- WRITING -->
   <section id="writing">
-    <div class="sec-head reveal">
-      <div class="sec-label"><b>08</b> writing</div>
-      <h2>Long-form, on this site,<br><em>with its receipts.</em></h2>
+    <div class="sec-head">
+      <div class="kicker">Writing</div>
+      <h2>The receipts, in long form.</h2>
     </div>
-    <div class="writing-list reveal d1">
-      <a class="writing-row" href="case-study.html">
+    <div class="posts">
+      <a class="post" href="case-study.html">
         <span>
-          <span class="t">Building a Crypto Research System That Tells Me <em>When I'm Wrong</em></span>
-          <span class="d" style="display:block">The full story behind the run above: why falsifiability is the design goal, what the review loop does, and exactly what I am not claiming.</span>
+          <span class="t">Building a Crypto Research System That Tells Me When I'm Wrong</span>
+          <span class="d" style="display:block">Why falsifiability is the design goal, what the review loop does, and exactly what I am not claiming.</span>
         </span>
-        <span class="m">2026-05 · ~6 min<br>status: finished</span>
+        <span class="m">2026-05 · 6 min</span>
+      </a>
+      <a class="post" href="walkthrough.html">
+        <span>
+          <span class="t">One Run, End to End</span>
+          <span class="d" style="display:block">The 2026-03-31 miss, reconstructed step by step from the raw artifact — snapshot, debate, gate, verdict.</span>
+        </span>
+        <span class="m">2026-06 · 5 min</span>
       </a>
     </div>
   </section>
 
-  <!-- BACKGROUND -->
-  <section id="background">
-    <div class="sec-head reveal">
-      <div class="sec-label"><b>09</b> background</div>
-      <h2>Statistics first.<br><em>Everything else follows.</em></h2>
+  <!-- ABOUT -->
+  <section id="about">
+    <div class="sec-head">
+      <div class="kicker">About</div>
+      <h2>Statistics first. Everything else follows.</h2>
     </div>
-    <div class="bg-list reveal d1">
-      <div class="bg-row"><div class="yr">2026 —</div><div class="what">Business / data analyst <span>· industrial &amp; energy data, Shenzhen — weekends in Hong Kong</span></div><div class="tag">industry</div></div>
-      <div class="bg-row"><div class="yr">2025 — 26</div><div class="what">Independent crypto research systems <span>· the work on this page</span></div><div class="tag">research</div></div>
-      <div class="bg-row"><div class="yr">2025</div><div class="what">Data engineer intern, Gubo Technologies <span>· semiconductor test ETL, −74% ingestion latency</span></div><div class="tag">data eng</div></div>
-      <div class="bg-row"><div class="yr">2024</div><div class="what">Data analyst intern, ByteDance · Douyin Feed <span>· funnel &amp; segmentation, anomaly attribution</span></div><div class="tag">analytics</div></div>
-      <div class="bg-row"><div class="yr">2024</div><div class="what">Data analyst intern, Alira Health <span>· clinical registry ETL, longitudinal patient data</span></div><div class="tag">healthcare</div></div>
-      <div class="bg-row"><div class="yr">2023 — 25</div><div class="what">M.S. Statistical Practice, Boston University <span>· TA, Applied Statistical Modeling</span></div><div class="tag">education</div></div>
-      <div class="bg-row"><div class="yr">2019 — 23</div><div class="what">B.S. Statistics, University of Wisconsin–Madison</div><div class="tag">education</div></div>
+    <div class="about-grid">
+      <div>
+        <p>
+          I trained as a statistician (B.S. UW–Madison, M.S. Boston University) and spent time in
+          product analytics at <strong>ByteDance</strong>, clinical data at <strong>Alira Health</strong>,
+          and data engineering before going deep on crypto research systems.
+        </p>
+        <p>
+          The through-line: I don't trust a number until I know its baseline, its sample, and who's
+          allowed to grade it. My systems enforce that — promotion gates outrank model confidence,
+          and every wrong call is written down, permanently.
+        </p>
+        <p>
+          Based in Shenzhen, in Hong Kong most weekends, and <strong>ready to relocate immediately</strong>.
+        </p>
+      </div>
+      <div class="timeline">
+        <div class="tl-row"><span class="yr">2026 —</span><span class="what"><b>Business / data analyst</b> · industrial &amp; energy data, Shenzhen</span></div>
+        <div class="tl-row"><span class="yr">2025 — 26</span><span class="what"><b>Independent crypto research systems</b> · the work above</span></div>
+        <div class="tl-row"><span class="yr">2025</span><span class="what"><b>Data engineer intern</b> · Gubo Technologies, semiconductor ETL</span></div>
+        <div class="tl-row"><span class="yr">2024</span><span class="what"><b>Data analyst intern</b> · ByteDance, Douyin Feed</span></div>
+        <div class="tl-row"><span class="yr">2024</span><span class="what"><b>Data analyst intern</b> · Alira Health, clinical registries</span></div>
+        <div class="tl-row"><span class="yr">2023 — 25</span><span class="what"><b>M.S. Statistical Practice</b> · Boston University (TA)</span></div>
+        <div class="tl-row"><span class="yr">2019 — 23</span><span class="what"><b>B.S. Statistics</b> · UW–Madison</span></div>
+      </div>
     </div>
   </section>
 
   <!-- CONTACT -->
-  <section class="contact" id="contact">
-    <div class="sec-label reveal" style="margin-bottom:26px"><b>10</b> contact</div>
-    <h2 class="reveal d1">Read the run above, then ask me anything about it — <em>that's the interview I want.</em></h2>
-    <p class="reveal d2">
-      Based in Shenzhen, in Hong Kong most weekends, and <strong>ready to relocate immediately</strong> —
-      Top Talent Pass already in hand, no sponsorship needed.
+  <div class="contact" id="contact">
+    <h2>Read the walkthrough, then ask me anything about it.</h2>
+    <p>
+      That's the interview I want. <strong>Hong Kong Top Talent Pass in hand</strong> — I can start
+      without sponsorship.
     </p>
-    <div class="contact-links reveal d3">
-      <a class="btn btn-primary" href="mailto:cwu339@gmail.com">cwu339@gmail.com</a>
-      <a class="btn btn-ghost" href="https://github.com/cwu339-pixel" target="_blank" rel="noopener">GitHub ↗</a>
-      <a class="btn btn-ghost" href="https://www.linkedin.com/in/chenghan-wu" target="_blank" rel="noopener">LinkedIn ↗</a>
+    <div class="cta-row">
+      <a class="btn btn-green" href="mailto:cwu339@gmail.com">cwu339@gmail.com</a>
+      <a class="btn btn-ghostw" href="https://github.com/cwu339-pixel" target="_blank" rel="noopener">GitHub</a>
+      <a class="btn btn-ghostw" href="https://www.linkedin.com/in/chenghan-wu" target="_blank" rel="noopener">LinkedIn</a>
     </div>
-  </section>
-
-  <div class="colophon">
-    <span class="lbl">colophon</span> — site v2 · updated 2026-06-11 · works without JavaScript · no tracking.<br>
-    changelog: <span class="lbl">v2</span> rebuilt around a single-run walkthrough after honest criticism ("looks fancy, explains nothing") · <span class="lbl">v1</span> led with the verdict and skipped the setup.<br>
-    design debts: <a href="https://karpathy.ai" target="_blank" rel="noopener">karpathy.ai</a> (content as index) ·
-    <a href="https://lilianweng.github.io" target="_blank" rel="noopener">lilianweng.github.io</a> (writing as portfolio) ·
-    <a href="https://gwern.net/about" target="_blank" rel="noopener">gwern.net</a> (epistemic status &amp; changelogs) ·
-    <a href="https://danluu.com" target="_blank" rel="noopener">danluu.com</a> (substance over decoration) ·
-    <a href="https://samczsun.com" target="_blank" rel="noopener">samczsun.com</a> (investigation walkthroughs).
   </div>
-  <footer>
-    <span>© 2026 Chenghan Wu · no tracking, no analytics</span>
-    <span>claims_audited = <span class="ok">true</span> · live_use_allowed = <span class="ok">true</span> <span style="color:var(--ink-faint)"># this site only</span></span>
-  </footer>
-</div>
 
-<script>
-const clock=document.getElementById('clock');
-function tick(){const d=new Date();clock.textContent=d.toISOString().slice(11,19)+' UTC';}
-tick();setInterval(tick,1000);
-const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12});
-document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
-</script>
+  <footer>
+    <span>© 2026 Chenghan Wu · no tracking</span>
+    <span>v3 · every number on this site is checkable against <a href="https://github.com/cwu339-pixel/crypto-decision-stack" target="_blank" rel="noopener">public artifacts</a></span>
+  </footer>
+
+</div>
 </body>
 </html>

@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>One Run, End to End — Chenghan Wu</title>
+<meta name="description" content="The 2026-03-31 BTC miss, reconstructed step by step from the raw artifact: snapshot, eight-role debate, scorecard gate, scheduled review, self-assigned verdict.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;1,400&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#fbfaf7;--card:#ffffff;--ink:#171c1a;--ink-2:#566059;--ink-3:#8a948d;
+  --line:#e7e5dd;--line-2:#d8d5ca;
+  --green:#0d7a5c;--green-soft:#e9f3ee;
+  --red:#c2402f;--red-soft:#faeeec;
+  --amber:#8a6400;--amber-soft:#f7f1e0;
+  --disp:'Schibsted Grotesk',-apple-system,sans-serif;
+  --sans:'IBM Plex Sans',-apple-system,sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:16.5px;line-height:1.7;-webkit-font-smoothing:antialiased}
+::selection{background:var(--green);color:#fff}
+.wrap{max-width:760px;margin:0 auto;padding:0 24px}
+a{color:var(--green)}
+.nav{display:flex;justify-content:space-between;align-items:center;padding:26px 0}
+.nav .name{font-family:var(--disp);font-weight:700;font-size:17px;color:var(--ink);text-decoration:none}
+.nav a.back{color:var(--ink-2);text-decoration:none;font-size:15px;font-weight:500}
+.nav a.back:hover{color:var(--ink)}
+
+article{padding:48px 0 24px}
+.meta{font-family:var(--mono);font-size:12.5px;color:var(--ink-3);display:flex;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+.meta .st{color:var(--amber)}
+h1{font-family:var(--disp);font-weight:700;letter-spacing:-.03em;font-size:clamp(32px,5.4vw,46px);line-height:1.1;margin-bottom:16px}
+.standfirst{font-size:18px;color:var(--ink-2);margin-bottom:28px;max-width:600px}
+.standfirst a{font-weight:500}
+
+.runmeta{
+  font-family:var(--mono);font-size:12.5px;color:var(--ink-2);
+  background:var(--card);border:1px solid var(--line);border-radius:12px;
+  padding:16px 20px;margin-bottom:48px;display:flex;gap:24px;flex-wrap:wrap;
+}
+.runmeta b{color:var(--ink);font-weight:500}
+
+.step{margin-bottom:52px}
+.step-n{
+  font-family:var(--mono);font-size:12.5px;font-weight:500;color:var(--green);
+  letter-spacing:.1em;text-transform:uppercase;margin-bottom:8px;
+}
+.step h2{font-family:var(--disp);font-weight:600;letter-spacing:-.02em;font-size:25px;line-height:1.2;margin-bottom:14px}
+.step p{color:var(--ink-2);margin-bottom:14px}
+.step p strong{color:var(--ink);font-weight:600}
+.mono-in{font-family:var(--mono);font-size:13.5px}
+
+.kv{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:1px;
+  background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:18px 0;
+}
+@media(max-width:560px){.kv{grid-template-columns:repeat(2,1fr)}}
+.kv>div{background:var(--card);padding:14px 16px}
+.kv .kk{font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);margin-bottom:5px}
+.kv .vv{font-family:var(--mono);font-size:14.5px;color:var(--ink)}
+.kv .vv.miss{color:var(--amber)}.kv .vv.bad{color:var(--red)}.kv .vv.good{color:var(--green)}
+
+.quote{border-left:3px solid var(--line-2);padding:4px 0 4px 18px;margin:16px 0}
+.quote .who{font-family:var(--mono);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--green);margin-bottom:4px}
+.quote .who.bear{color:var(--red)}.quote .who.neutral{color:var(--amber)}
+.quote p{font-style:italic;color:var(--ink-2);margin:0;font-size:15.5px}
+
+.note{
+  background:var(--amber-soft);border:1px solid rgba(138,100,0,.25);border-radius:12px;
+  padding:18px 22px;margin:18px 0;font-size:15px;color:var(--ink-2);
+}
+.note b{color:var(--amber);font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;display:block;margin-bottom:6px}
+.why{font-size:14.5px;color:var(--green);background:var(--green-soft);border-radius:10px;padding:12px 16px;margin-top:14px}
+.why b{font-weight:600}
+
+.verdict{
+  background:var(--card);border:1px solid var(--line);border-left:4px solid var(--red);border-radius:10px;
+  font-family:var(--mono);font-size:13.5px;color:var(--ink-2);line-height:1.9;padding:18px 22px;margin:18px 0;
+}
+.verdict .r{color:var(--red);font-weight:500}
+
+.alinks{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+.alink{font-family:var(--mono);font-size:12.5px;color:var(--ink-2);text-decoration:none;border:1px solid var(--line-2);border-radius:8px;padding:8px 14px;background:var(--card)}
+.alink:hover{border-color:var(--green);color:var(--green)}
+
+/* numbers defined */
+.defs{margin-top:8px}
+.def{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:22px 24px;margin-bottom:14px}
+.def .dh{display:flex;align-items:baseline;gap:14px;margin-bottom:8px;flex-wrap:wrap}
+.def .big{font-family:var(--disp);font-weight:700;font-size:26px;letter-spacing:-.02em}
+.def .big.pos{color:var(--green)}.def .big.neg{color:var(--red)}
+.def .dl{font-family:var(--mono);font-size:11.5px;color:var(--ink-3);text-transform:uppercase;letter-spacing:.06em}
+.def p{font-size:15px;color:var(--ink-2)}
+.def .cav{font-size:13.5px;color:var(--amber);margin-top:8px}
+.def .cav::before{content:"Caveat — ";font-weight:600}
+
+.endnote{border-top:1px solid var(--line);margin-top:48px;padding:24px 0 48px;font-size:14px;color:var(--ink-3)}
+.endnote a{color:var(--ink-2)}
+h2.sec{font-family:var(--disp);font-weight:700;letter-spacing:-.025em;font-size:28px;margin:56px 0 8px}
+.sec-sub{color:var(--ink-2);margin-bottom:22px;max-width:620px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav class="nav">
+    <a class="name" href="index.html">Chenghan Wu</a>
+    <a class="back" href="index.html">← Home</a>
+  </nav>
+
+  <article>
+    <div class="meta">
+      <span>2026-06 · 5 min read</span>
+      <span class="st">every value below is verbatim from the raw artifact</span>
+    </div>
+    <h1>One Run, End to End</h1>
+    <p class="standfirst">
+      What actually happens inside a single run of my research system — reconstructed from the
+      <a href="https://github.com/cwu339-pixel/crypto-decision-stack/blob/main/01-research/artifacts/research-card_honest-miss_BTC_2026-03-31.md" target="_blank" rel="noopener">sanitized run artifact on GitHub</a>,
+      so you can check every number against this page.
+    </p>
+    <div class="runmeta">
+      <span>run_id <b>r_20260331T065421Z_BTC</b></span>
+      <span>as_of <b>2026-03-31</b></span>
+      <span>horizon <b>7 days</b></span>
+      <span>thesis <b>daily BTC multi-horizon check</b></span>
+    </div>
+
+    <div class="step">
+      <div class="step-n">Step 1 · data_collection → feature_engineering</div>
+      <h2>Snapshot the market — and record what's missing</h2>
+      <p>The run freezes a reproducible snapshot of market structure. Same inputs, same card — every time.</p>
+      <div class="kv">
+        <div><div class="kk">BTC close</div><div class="vv">$67,401</div></div>
+        <div><div class="kk">vs 200-day SMA</div><div class="vv bad">−25.6%</div></div>
+        <div><div class="kk">regime</div><div class="vv bad">bear_trend</div></div>
+        <div><div class="kk">30d realized vol</div><div class="vv">50.1</div></div>
+        <div><div class="kk">MC / TVL</div><div class="vv">2.57</div></div>
+        <div><div class="kk">funding rate</div><div class="vv miss">missing</div></div>
+      </div>
+      <p>
+        The derivatives feed was unavailable that day (<span class="mono-in" style="color:var(--amber)">coinglass:missing_api_key</span>).
+        The system doesn't interpolate or pretend — it writes the gap onto the face of the card as a
+        first-class <strong>coverage gap</strong>, and the gap itself becomes an input to the decision.
+      </p>
+      <div class="why"><b>Why it matters:</b> most pipelines silently degrade when a feed dies. This one makes missing data a visible, decision-relevant fact.</div>
+    </div>
+
+    <div class="step">
+      <div class="step-n">Step 2 · multi_role_analysis</div>
+      <h2>Eight roles argue about it</h2>
+      <p>
+        Four analyst roles (technical, DeFi, derivatives, news) read the snapshot from different angles,
+        bull and bear researchers argue, and three risk personas fight over sizing before a final arbiter rules:
+      </p>
+      <div class="quote"><div class="who">Aggressive risk</div><p>"Technical momentum and a score of 38 leave room to press for upside… Waiting for every feed to clear can mean missing the move."</p></div>
+      <div class="quote"><div class="who bear">Conservative risk</div><p>"Coverage gaps and incomplete derivatives visibility dominate the risk picture. Funding=None and gaps=['coinglass:missing_api_key'] do not justify leaning in."</p></div>
+      <div class="quote"><div class="who neutral">Neutral risk — the ruling direction</div><p>"The aggressive case is directionally understandable, but the conservative case is stronger until confirmation improves."</p></div>
+      <div class="note">
+        <b>Honesty note</b>
+        On this particular run, all 8 roles executed in <strong>deterministic fallback mode</strong> (no LLM
+        key was configured — 0&nbsp;ms latencies, logged per role in the artifact). This card demonstrates the
+        review loop, not LLM debate. For the genuine multi-role LLM run — 7 of 8 roles prompt-driven with
+        real multi-second latencies, the arbiter's fallback stated rather than hidden — see the
+        <a href="https://github.com/cwu339-pixel/crypto-decision-stack/blob/main/01-research/artifacts/research-card_real-llm-debate_BTC_2026-03-26.md" target="_blank" rel="noopener">2026-03-26 LLM-debate card</a>.
+      </div>
+      <div class="why"><b>Why it matters:</b> role disagreement is preserved, not averaged away — and every card discloses whether a real LLM or a deterministic rule produced each role's output.</div>
+    </div>
+
+    <div class="step">
+      <div class="step-n">Step 3 · decisioning</div>
+      <h2>A gate decides — not the model's confidence</h2>
+      <p>
+        The quantitative scorecard printed <strong>38 / 100 (low)</strong>. Three guard conditions fired —
+        <span class="mono-in" style="color:var(--amber)">low_confidence · coverage_gaps · evidence_incomplete</span> —
+        and the guard outranks everything else. Output: <strong>AVOID</strong>, tactical exposure capped at
+        <strong>0% of portfolio</strong>, with written re-entry conditions (e.g. five consecutive daily closes
+        above the 200-SMA with rising MACD → upgrade).
+      </p>
+      <div class="why"><b>Why it matters:</b> no model — LLM or otherwise — can promote its own output here. Promotion is earned by evidence clearing explicit rules, the same discipline a risk desk applies to a junior trader.</div>
+    </div>
+
+    <div class="step">
+      <div class="step-n">Step 4 · review_loop</div>
+      <h2>The call schedules its own judgment day</h2>
+      <p>
+        The moment the card was written, a review was scheduled for <strong>2026-04-07</strong> — before
+        anyone knew the outcome. After the horizon passed, the system fetched the realized forward return
+        and scored its own call:
+      </p>
+      <div class="verdict">
+        reviewed_at: 2026-04-09 · observed_forward_return: +6.74% · decision_outcome: <span class="r">incorrect</span><br>
+        "Initial decision was avoid. Observed forward return was 6.74% over the review horizon, so the call was <span class="r">incorrect</span>."
+      </div>
+      <p>
+        That sentence was generated and stored by the system itself, and shipped in the public repo
+        untouched. The miss is permanent ledger history — it cannot be quietly deleted later.
+      </p>
+      <div class="why"><b>Why it matters:</b> a research process you can trust isn't one that's always right — it's one whose track record you can't curate after the fact.</div>
+      <div class="alinks">
+        <a class="alink" href="https://github.com/cwu339-pixel/crypto-decision-stack/blob/main/01-research/artifacts/research-card_honest-miss_BTC_2026-03-31.md" target="_blank" rel="noopener">Raw artifact: the miss ↗</a>
+        <a class="alink" href="https://github.com/cwu339-pixel/crypto-decision-stack/blob/main/01-research/artifacts/research-card_real-llm-debate_BTC_2026-03-26.md" target="_blank" rel="noopener">Raw artifact: LLM debate ↗</a>
+        <a class="alink" href="https://github.com/cwu339-pixel/crypto-decision-stack/blob/main/01-research/artifacts/btc-benchmark-summary.md" target="_blank" rel="noopener">Benchmark scoreboard ↗</a>
+      </div>
+    </div>
+
+    <h2 class="sec">The numbers, defined</h2>
+    <p class="sec-sub">
+      The prediction task: each day, call <strong>buy / hold / avoid</strong> on BTC over a 3-day and
+      7-day horizon. A call counts as correct if the realized forward return matches its direction.
+    </p>
+    <div class="defs">
+      <div class="def">
+        <div class="dh"><span class="big pos">+4.49 pts</span><span class="dl">BTC 7d · 53.94% vs 49.45% baseline · n = 1,179</span></div>
+        <p>Accuracy of the <strong>deterministic scoring stack</strong> backtested on 1,179 daily samples from 2023 onward, against a naive baseline on the same days (49.45% — roughly a coin flip). The 3-day horizon shows +3.72 pts on n = 1,183.</p>
+        <p class="cav">this benchmarks the rule stack, not the LLM layer. Framework QA, not tradeable alpha.</p>
+      </div>
+      <div class="def">
+        <div class="dh"><span class="big pos">PASS</span><span class="dl">McNemar test · p &lt; 0.1 · convergence gate</span></div>
+        <p>McNemar's test looks only at days where the system and the baseline disagree, and asks whether the system wins those disagreements more often than chance allows. It's one of four gate conditions (edge ≥ +3 pts, 7d stability, regime guard) — all four must pass.</p>
+        <p class="cav">p &lt; 0.1 is a deliberately loose gate for a P0 system. It blocks self-deception; it doesn't certify an edge.</p>
+      </div>
+      <div class="def">
+        <div class="dh"><span class="big">10 / 13</span><span class="dl">live scheduled reviews completed · 76.9%</span></div>
+        <p>The live review loop, as opposed to the backtest above: 13 real calls scheduled their own post-horizon reviews; 10 have been fetched and scored so far. The 2026-03-31 miss is one of them.</p>
+        <p class="cav">n = 13 is far too small to mean anything statistically. It demonstrates the loop works, nothing more.</p>
+      </div>
+      <div class="def">
+        <div class="dh"><span class="big neg">−4.88%</span><span class="dl">real-capital probe · 6 positions · Solana</span></div>
+        <p>A deliberately tiny real-money probe to validate execution plumbing end to end — order placement, fills, and an audit ledger a reviewer can reconcile against the wallet, position by position. The ledger states verbatim that this implies no validated alpha.</p>
+        <p class="cav">the loss is kept on this page on purpose. Hiding it would defeat the design.</p>
+      </div>
+    </div>
+
+    <div class="endnote">
+      Built by me: run orchestration, the 8-role debate design, scorecard &amp; promotion gates, the
+      self-scoring review loop, and all ledgers. Standing on: OpenBB / DefiLlama / CoinGlass data,
+      Claude &amp; OpenAI APIs, open_deep_research, standard Python stats tooling.
+      · <a href="case-study.html">Read the full case study →</a>
+    </div>
+  </article>
+</div>
+</body>
+</html>
